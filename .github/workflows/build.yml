@@ -27,7 +27,22 @@ jobs:
             cp -rn "$PROJECT_ROOT/." .
             rm -rf _tmp_unzip
           fi
-          ls -la
+
+      - name: Fix invalid escape in strings.xml
+        run: |
+          python3 - << 'EOF'
+          import re, pathlib
+          p = pathlib.Path("app/src/main/res/values/strings.xml")
+          text = p.read_text(encoding="utf-8")
+          text = re.sub(
+              r'<string name="section_apply_desc">.*?</string>',
+              '<string name="section_apply_desc">라이브 배경화면을 홈 또는 잠금 화면에 적용합니다.</string>',
+              text,
+              flags=re.S
+          )
+          text = re.sub(r'\\(?![nt\'"\\]|u[0-9a-fA-F]{4})', '', text)
+          p.write_text(text, encoding="utf-8")
+          EOF
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
